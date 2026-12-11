@@ -46,69 +46,70 @@ bind-address = 0.0.0.0
 ```bash
 #!/bin/bash
 # -----------------------------------------------------------------------------
-# MariaDB entrypoint
+# Script de arranque do MariaDB
 #
-# On the first start (empty volume) it:
-#   1. creates the MariaDB system tables,
-#   2. creates the WordPress database and its user,
-#   3. sets the root password.
-# On every start it then runs the MariaDB server in the foreground as PID 1.
+# No primeiro arranque (volume vazio):
+#   1. cria as tabelas de sistema do MariaDB,
+#   2. cria a base de dados do WordPress e o seu utilizador,
+#   3. define a password do root.
+# Em todos os arranques, corre depois o servidor em foreground como PID 1.
 #
-# Passwords come from Docker secrets (/run/secrets/...).
-# Database and user names come from environment variables (.env):
+# As passwords vêm dos Docker secrets (/run/secrets/...).
+# Os nomes da base de dados e do utilizador vêm do .env:
 #   MYSQL_DATABASE, MYSQL_USER
 # -----------------------------------------------------------------------------
 
-# Stop the script if any command fails
+# Pára o script se algum comando falhar
 set -e
 
-# Read the passwords from the Docker secrets
+# Lê as passwords dos Docker secrets
 DB_PASSWORD=$(cat /run/secrets/db_password)
 DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 
-# The server needs this folder for its socket file; it does not exist by default
+# O servidor precisa desta pasta para o socket; não existe por defeito
 mkdir -p /run/mysqld
 chown mysql:mysql /run/mysqld
 
-# First start only: if the WordPress database folder does not exist yet,
-# the volume is new and the database must be initialised.
-# On later starts the data is already in the volume, so this is skipped.
+# Só no primeiro arranque: se a pasta da base de dados ainda não existe,
+# o volume é novo e é preciso inicializar.
+# Nos arranques seguintes os dados já estão no volume e isto é saltado.
 if [ ! -d "/var/lib/mysql/${MYSQL_DATABASE}" ]; then
 
-    # Create the MariaDB system tables in the data directory
+    # Cria as tabelas de sistema do MariaDB na pasta de dados
     mariadb-install-db --user=mysql --datadir=/var/lib/mysql
 
-    # Run the SQL below in bootstrap mode: the server reads the commands,
-    # executes them and exits (no network, no need to wait for it)
+    # Corre o SQL abaixo em modo bootstrap: o servidor lê os comandos,
+    # executa-os e termina (sem rede, sem ser preciso esperar)
     mariadbd --user=mysql --bootstrap <<EOF
--- Load the privilege tables (not loaded by default in bootstrap mode)
+-- Carrega as tabelas de permissões (não vêm carregadas no modo bootstrap)
 USE mysql;
 FLUSH PRIVILEGES;
 
--- Database used by WordPress
+-- Base de dados usada pelo WordPress
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
 
--- WordPress user; '%' allows connections from other containers
+-- Utilizador do WordPress; '%' permite ligações de outros containers
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
 
--- This user only has access to the WordPress database
+-- Este utilizador só tem acesso à base de dados do WordPress
 GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
 
--- Give the root user a password
+-- Define a password do root
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 
--- Apply the privilege changes
+-- Aplica as alterações de permissões
 FLUSH PRIVILEGES;
 EOF
 fi
 
-# Replace this script with the MariaDB server, so the server becomes PID 1
-# and runs in the foreground (the container lives as long as it runs)
+# Substitui este script pelo servidor MariaDB: o servidor fica PID 1, em
+# foreground (o container vive enquanto ele estiver a correr)
 exec mariadbd --user=mysql
 ```
 
-Os comentários estão em inglês (como o resto do código). Dentro do SQL, os comentários
-usam `--` em vez de `#`, porque é a sintaxe de comentário do SQL.
+Aqui os comentários estão em português para estudares. O ficheiro real
+`srcs/requirements/mariadb/tools/init.sh` tem os mesmos comentários **em inglês**.
+Dentro do SQL, os comentários usam `--` em vez de `#`, porque é a sintaxe de comentário do SQL.
 
 **O que tens de saber explicar:**
 
