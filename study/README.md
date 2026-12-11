@@ -9,11 +9,12 @@
 |---|---|---|
 | [01-docker-basico.md](01-docker-basico.md) | Imagem vs container, Dockerfile, comandos, PID 1 | ✅ |
 | [02-mariadb.md](02-mariadb.md) | Container MariaDB: os 3 ficheiros, teste e perguntas | ✅ |
-| 03-wordpress.md | Container WordPress + PHP-FPM | a fazer |
-| 04-nginx.md | Container NGINX + TLS | a fazer |
-| 05-docker-compose.md | Rede, volumes nomeados, secrets, restart | a fazer |
-| 06-makefile.md | Makefile | a fazer |
-| 07-documentacao.md | README, USER_DOC, DEV_DOC | a fazer |
+| [03-wordpress.md](03-wordpress.md) | Container WordPress + PHP-FPM | ✅ |
+| [04-nginx.md](04-nginx.md) | Container NGINX + TLS | ✅ |
+| [05-docker-compose.md](05-docker-compose.md) | docker-compose, rede, volumes nomeados, .env, secrets | ✅ |
+| [06-makefile.md](06-makefile.md) | Makefile | ✅ |
+| [07-documentacao.md](07-documentacao.md) | README, USER_DOC, DEV_DOC (o que escrever) | ✅ |
+| [08-testes-avaliacao.md](08-testes-avaliacao.md) | Testes para fazer antes da avaliação | ✅ |
 
 ## Ordem de construção
 
