@@ -1,3 +1,3 @@
-# Credentials: never commit them (the subject fails the project if they are in the repo)
-secrets/
+# Real credentials: never commit them (only the *.example files go to git)
+secrets/*.txt
 srcs/.env
