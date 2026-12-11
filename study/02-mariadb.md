@@ -45,49 +45,70 @@ bind-address = 0.0.0.0
 
 ```bash
 #!/bin/bash
+# -----------------------------------------------------------------------------
+# MariaDB entrypoint
+#
+# On the first start (empty volume) it:
+#   1. creates the MariaDB system tables,
+#   2. creates the WordPress database and its user,
+#   3. sets the root password.
+# On every start it then runs the MariaDB server in the foreground as PID 1.
+#
+# Passwords come from Docker secrets (/run/secrets/...).
+# Database and user names come from environment variables (.env):
+#   MYSQL_DATABASE, MYSQL_USER
+# -----------------------------------------------------------------------------
+
+# Stop the script if any command fails
 set -e
 
-# Ler as passwords dos Docker secrets
+# Read the passwords from the Docker secrets
 DB_PASSWORD=$(cat /run/secrets/db_password)
 DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
 
-# Pasta do socket (não existe por defeito no container)
+# The server needs this folder for its socket file; it does not exist by default
 mkdir -p /run/mysqld
 chown mysql:mysql /run/mysqld
 
-# Se o volume estiver vazio, criar as tabelas de sistema do MariaDB
-if [ ! -d /var/lib/mysql/mysql ]; then
-    mariadb-install-db --user=mysql --datadir=/var/lib/mysql
-fi
-
-# Configurar só na primeira vez (se a base de dados ainda não existe)
+# First start only: if the WordPress database folder does not exist yet,
+# the volume is new and the database must be initialised.
+# On later starts the data is already in the volume, so this is skipped.
 if [ ! -d "/var/lib/mysql/${MYSQL_DATABASE}" ]; then
-    # Arrancar um servidor temporário, sem rede, só para configurar
-    mariadbd --user=mysql --skip-networking &
-    pid=$!
 
-    # Esperar (no máximo 30 s) até o servidor estar pronto
-    for i in $(seq 1 30); do
-        mariadb-admin ping --silent && break
-        sleep 1
-    done
+    # Create the MariaDB system tables in the data directory
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql
 
-    mariadb -u root <<EOF
+    # Run the SQL below in bootstrap mode: the server reads the commands,
+    # executes them and exits (no network, no need to wait for it)
+    mariadbd --user=mysql --bootstrap <<EOF
+-- Load the privilege tables (not loaded by default in bootstrap mode)
+USE mysql;
+FLUSH PRIVILEGES;
+
+-- Database used by WordPress
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
+
+-- WordPress user; '%' allows connections from other containers
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${DB_PASSWORD}';
+
+-- This user only has access to the WordPress database
 GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
+
+-- Give the root user a password
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
+
+-- Apply the privilege changes
 FLUSH PRIVILEGES;
 EOF
-
-    # Desligar o servidor temporário
-    mariadb-admin -u root -p"${DB_ROOT_PASSWORD}" shutdown
-    wait $pid
 fi
 
-# Passar o PID 1 ao MariaDB, em foreground
+# Replace this script with the MariaDB server, so the server becomes PID 1
+# and runs in the foreground (the container lives as long as it runs)
 exec mariadbd --user=mysql
 ```
+
+Os comentários estão em inglês (como o resto do código). Dentro do SQL, os comentários
+usam `--` em vez de `#`, porque é a sintaxe de comentário do SQL.
 
 **O que tens de saber explicar:**
 
@@ -95,13 +116,13 @@ exec mariadbd --user=mysql
 - `set -e`: se algum comando falhar, o script pára (em vez de continuar com erros).
 - **Passwords** vêm de `/run/secrets/` (Docker secrets). **Nome da base de dados e do
   utilizador** vêm de variáveis de ambiente (`.env`): `MYSQL_DATABASE`, `MYSQL_USER`.
-- `mariadb-install-db`: cria as tabelas internas do MariaDB quando o volume está vazio.
 - **"Só na primeira vez"**: se `/var/lib/mysql/<base_de_dados>` já existe, o volume já tem
   dados e não é preciso configurar outra vez. É isto que faz os dados persistirem.
-- **Servidor temporário com `--skip-networking`**: para configurar sem ninguém de fora se
-  ligar a meio. O `&` corre-o em fundo e `$!` guarda o seu PID.
-- **Loop `for` de 30 s**: espera **limitada** até o servidor responder, só durante a
-  configuração. Não é o loop infinito proibido (esse mantinha o container vivo para sempre).
+- `mariadb-install-db`: cria as tabelas internas do MariaDB (utilizadores, permissões...).
+- **`mariadbd --bootstrap`**: arranca o servidor num modo especial que lê comandos SQL do
+  input, executa-os e termina. Não abre rede e não é preciso esperar por ele.
+  - `FLUSH PRIVILEGES` no início: neste modo as tabelas de permissões não vêm carregadas;
+    sem isto, `CREATE USER` e `ALTER USER` falham.
 - **O SQL:**
   - `CREATE DATABASE`: cria a base de dados do WordPress.
   - `CREATE USER '...'@'%'`: o `%` quer dizer "de qualquer máquina" → o container do
@@ -111,7 +132,6 @@ exec mariadbd --user=mysql
   - `FLUSH PRIVILEGES`: aplica as alterações de permissões.
   - As `` \` `` são backticks escapados (protegem o nome da base de dados no SQL).
 - `<<EOF ... EOF`: *heredoc*, envia aquele texto como input para o comando `mariadb`.
-- `wait $pid`: espera que o servidor temporário termine mesmo.
 - **`exec mariadbd`**: o MariaDB substitui o script e fica como **PID 1**, em foreground.
 
 ---
@@ -204,7 +224,7 @@ git push
 
 1. Porque é que o `bind-address` tem de ser `0.0.0.0`?
 2. O que acontece ao `init.sh` na **segunda** vez que o container arranca? Porquê?
-3. Porque é que o servidor temporário usa `--skip-networking`?
+3. O que faz o modo `--bootstrap` e porque é preciso o `FLUSH PRIVILEGES` no início?
 4. Qual a diferença entre `'wpuser'@'%'` e `'wpuser'@'localhost'`?
 5. O que faz o `exec` na última linha? O que aconteceria sem ele?
 6. Onde estão as passwords e porque não estão no Dockerfile nem no `.env`?
