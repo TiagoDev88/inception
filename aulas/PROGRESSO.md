@@ -6,7 +6,7 @@ Cada aula faz-se numa sessão própria. Quem começa uma sessão lê este fichei
 ## Estado atual
 
 - Subject (v5.4) e folha de avaliação lidos. aulas/avaliacao.txt criado a partir do texto colado. Para ler o subject em texto: `pdftotext -layout aulas/subject.pdf <destino>` (poppler já instalado).
-- Aulas 1, 2 e 3 CONCLUÍDAS. Próxima: Aula 4 (docker compose), numa sessão nova criada pela sessão principal.
+- Aulas 1, 2, 3 e 4 CONCLUÍDAS. Próxima: Aula 5 (MariaDB), numa sessão nova (em casa criada pela sessão principal; na escola, conversa nova em inception/).
 - Pastas de treino em ~/inception-aulas/treino/ (fora do inception/, não é Git), uma por aula com o tema no nome: aula1-imagens-cache-comandos/ e aula2-volumes/. A da Aula 3 será aula3-redes/.
 
 ## Trabalho feito na escola (11 dez, visto em casa a 14 dez)
@@ -32,7 +32,7 @@ O aluno preferiu um só repositório: aulas/ e treino/ passam para dentro do inc
 | 1 | Imagem vs contentor, Dockerfile, camadas, tags, PID 1, comandos do dia a dia | Concluída |
 | 2 | Volumes (named volume, bind mount, /home/tfilipe-/data) | Concluída |
 | 3 | Redes | Concluída |
-| 4 | docker compose | Por começar |
+| 4 | docker compose | Concluída |
 | 5 | MariaDB | Por começar |
 | 6 | WordPress + php-fpm | Por começar |
 | 7 | NGINX com TLS | Por começar |
@@ -139,3 +139,29 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 - Troca facilmente RUN/docker run e "escrever" vs "mostrar". Usa verbos precisos.
 - Gosta de ver o porquê com experiências curtas e comparações do dia a dia (computador).
 - Quando algo não está claro, pergunta logo. Parar e explicar de outra forma.
+
+### Aula 4 (concluída, 14 dez)
+
+**Revisão inicial:** nginx 443 e mariadb 3306 certos; faltava wordpress:9000. Docker network vs host network certo. Autoavaliação feita: A4 toda `[x]`, A3 (volumes) toda `[~]`.
+
+**Ensinado e experimentado (treino/aula4-compose/, o aluno escreveu o ficheiro e correu tudo):**
+- Compose = folha com a sala toda e um montador. Dockerfile constrói uma imagem, compose põe os contentores a trabalhar juntos.
+- `services`, `build`, `image` com tag, `ports`, `networks` (rede própria, aparece como `aula4-compose_rede`), `volumes` com `driver_opts` para /home/tfilipe-/data/treino-aula4, `restart: unless-stopped`, `depends_on`, `.env` com `${PORTA}` e `env_file`.
+- `up -d --build`, `ps`, `logs`, `exec`, `config`, `down`.
+- Viu `device` em `Options` no `volume inspect` (respondeu certo). Provou que a página sobrevive a `down` e `up`. Com `kill 1` viu o RestartCount passar a 1.
+- Matou-se a dúvida `docker ps` vs `docker compose ps`, e o que faz `exec web env`.
+- VM vs contentor e estrutura de pastas (perguntas da folha, A1).
+
+**Respostas finais (por voz):**
+1. Como funciona o compose: certo (chama os Dockerfiles, cria a rede, arranca por ordem). Corrigido: `depends_on` só garante a ordem de arranque, não que o serviço está pronto, e uma falha posterior não trava os outros.
+2. Com vs sem compose: não sabia à primeira; certo depois de ver o `docker run` gigante equivalente.
+3. `down`/`up`: certo que os dados ficam; pensava que o `down` só desligava. Certo depois (stop pára, down apaga o contentor).
+4. Sem `networks`: certo que dá problema; corrigido o motivo (a folha exige; a rede automática do compose também resolve nomes, a que não resolve é a `bridge` do docker run).
+- VM vs contentor: certo; afinado que kernel não é o sistema operativo todo.
+- Perguntou por arquitetura: está certo que se escolhe no build (`--platform`); explicado que no projeto não é preciso.
+
+**A rever no início da Aula 5 (rápido):** `stop` vs `down`; com vs sem compose.
+
+**Limpeza por confirmar (pelo nome, nunca prune):** em treino/aula4-compose correr `docker compose down`; depois volume `aula4-compose_gaveta`, pasta /home/tfilipe-/data/treino-aula4 e imagem `treino-web:1.0`.
+
+**Outras decisões desta sessão:** um só repositório.

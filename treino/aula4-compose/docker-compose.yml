@@ -3,4 +3,31 @@ services:
     build: .
     image: treino-web:1.0
     ports:
-      - "8080:80"
+      - "${PORTA}:80"
+    env_file:
+      - .env
+    networks:
+      - rede
+    volumes:
+      - gaveta:/var/www/html
+    restart: unless-stopped
+
+  cliente:
+    image: treino-web:1.0
+    command: ["curl", "-s", "http://web"]
+    networks:
+      - rede
+    depends_on:
+      - web
+
+networks:
+  rede:
+    driver: bridge
+
+volumes:
+  gaveta:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/tfilipe-/data/treino-aula4

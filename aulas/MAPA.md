@@ -4,8 +4,8 @@ Este é o primeiro ficheiro a abrir. Atualiza-se no fim de cada aula.
 
 ## Onde estou
 
-**Aula 4 (docker compose).** Já percebi a ideia e escrevi o primeiro `docker-compose.yml` de treino.
-**Próximo passo:** arrancá-lo (`docker compose up -d --build`, `ps`, `curl`).
+**Aula 4 (docker compose) concluída.** A seguir: Aula 5 (MariaDB).
+**Próximo passo:** rever a MariaDB linha a linha, com o [apontamento 02](../study/02-mariadb.md).
 
 ## O caminho
 
@@ -16,8 +16,8 @@ Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
 | ✅ | 1 | Imagens, Dockerfile, PID 1 | [01](../study/01-docker-basico.md) | A1, A2 | (só treino) |
 | ✅ | 2 | Volumes | [05, volumes](../study/05-docker-compose.md) | A3 (3 pontos ainda `[~]`) | (só treino) |
 | ✅ | 3 | Redes | [05, rede](../study/05-docker-compose.md) | A4 | (só treino) |
-| 👉 | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | `srcs/docker-compose.yml` vazio |
-| ⬜ | 5 | MariaDB | [02](../study/02-mariadb.md) | A6 | escrita na escola, falta rever linha a linha |
+| ✅ | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | `srcs/docker-compose.yml` vazio |
+| 👉 | 5 | MariaDB | [02](../study/02-mariadb.md) | A6 | escrita na escola, falta rever linha a linha |
 | ⬜ | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | Dockerfile vazio |
 | ⬜ | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | Dockerfile vazio |
 | ⬜ | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | `Makefile` vazio; `.gitignore` e exemplos feitos |
