@@ -1,0 +1,141 @@
+# Progresso das aulas de Inception
+
+Atualizar no fim de cada aula: resumo curto do que o aluno aprendeu e as respostas às perguntas.
+Cada aula faz-se numa sessão própria. Quem começa uma sessão lê este ficheiro primeiro.
+
+## Estado atual
+
+- Subject (v5.4) e folha de avaliação lidos. aulas/avaliacao.txt criado a partir do texto colado. Para ler o subject em texto: `pdftotext -layout aulas/subject.pdf <destino>` (poppler já instalado).
+- Aulas 1, 2 e 3 CONCLUÍDAS. Próxima: Aula 4 (docker compose), numa sessão nova criada pela sessão principal.
+- Pastas de treino em ~/inception-aulas/treino/ (fora do inception/, não é Git), uma por aula com o tema no nome: aula1-imagens-cache-comandos/ e aula2-volumes/. A da Aula 3 será aula3-redes/.
+
+## Trabalho feito na escola (11 dez, visto em casa a 14 dez)
+
+Na escola, o aluno avançou fora das aulas e fez push para o GitHub (github.com/TiagoDev88/inception, branch main, 8 commits). O inception/ de casa ainda não tem esses commits (só foi feito `git fetch`, falta o aluno fazer o pull).
+- Estrutura completa de pastas, .gitignore (secrets/*.txt e srcs/.env), srcs/.env.example, secrets/*.txt.example.
+- MariaDB completa: Dockerfile, conf/50-server.cnf, tools/init.sh (bootstrap + exec mariadbd). Rever na Aula 5 para garantir que sabe explicar cada linha.
+- WordPress e NGINX: Dockerfiles vazios. Makefile, compose, README, USER_DOC, DEV_DOC vazios.
+- Pasta study/ (apontamentos) e inception.pdf DENTRO do repositório: contra a regra do curso. Têm de sair antes da entrega (mover os apontamentos para aulas/). O study/README.md sugere `docker system prune -a`: nunca em casa.
+- Criado aulas/CHECKLIST-AVALIACAO.md (perguntas da defesa com pontos-chave escondidos, verificações do avaliador, coisas que dão 0). Usar no fim de cada aula para o aluno se autoavaliar.
+- Criado também aulas/FOLHA-AVALIACAO-PASSO-A-PASSO.md: o mesmo conteúdo, mas pela ordem exata da folha (secções 1 a 14), com "O avaliador faz / Eu tenho de / Perguntas". O aluno pediu esta versão. Serve para o ensaio da defesa (Aula 10).
+- 14 dez, em casa: o aluno fez o `git pull` (o main local está ligado ao origin/main) e fez a autoavaliação da secção A2: 5 `[x]` e 2 `[~]` (RUN/CMD/ENTRYPOINT e PID 1). Explicados os dois: ENTRYPOINT = máquina de café, CMD = botão por defeito; percebeu que no `docker run` o CMD é substituído e o ENTRYPOINT recebe argumentos. PID 1 = o primeiro empregado da loja; percebeu que sem `exec` o init.sh fica como PID 1 e recebe o stop; perguntou porquê (explicado: fork, só o PID 1 recebe o SIGTERM, o bash não o passa aos filhos, SIGKILL ao fim de 10 s). Na Aula 5, mostrar isto ao vivo com `docker exec mariadb ps`.
+- Comparou o init.sh de um amigo com o seu (o do amigo funciona, mas não tem `set -e` nem acentos graves, usa nomes antigos mysqld/mysql_install_db e `> /dev/null`, e corre o SQL em todos os arranques). Percebeu porque é que o `IF NOT EXISTS` evita erros no segundo arranque. Boa ideia do amigo para a Aula 5: `chown -R mysql:mysql /var/lib/mysql`. Avisado: comparar, nunca copiar.
+
+## Um só repositório (decidido na Aula 4, 14 dez)
+
+O aluno preferiu um só repositório: aulas/ e treino/ passam para dentro do inception/ (ao lado de study/). Substitui o que está escrito acima sobre as aulas ficarem fora dele. Em casa o repositório é ~/inception-aulas/inception. Na entrega, só o projeto é copiado para o repositório da intra, com histórico limpo.
+
+## Plano
+
+| Aula | Tema | Estado |
+|------|------|--------|
+| 1 | Imagem vs contentor, Dockerfile, camadas, tags, PID 1, comandos do dia a dia | Concluída |
+| 2 | Volumes (named volume, bind mount, /home/tfilipe-/data) | Concluída |
+| 3 | Redes | Concluída |
+| 4 | docker compose | Por começar |
+| 5 | MariaDB | Por começar |
+| 6 | WordPress + php-fpm | Por começar |
+| 7 | NGINX com TLS | Por começar |
+| 8 | Makefile, .gitignore, .env e secrets | Por começar |
+| 9 | README.md, USER_DOC.md, DEV_DOC.md (inglês) | Por começar |
+| 10 | Ensaio da defesa (incluindo mudar a porta de um serviço) | Por começar |
+| Final | Guia completo para replicar tudo na VM da escola | Por começar |
+
+## Registo das aulas
+
+### Aula 1 (concluída)
+
+Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB 3306, 2 named volumes em /home/tfilipe-/data, 1 rede, restart em crash).
+
+**Já ensinado e percebido pelo aluno:**
+- Imagem = o computador montado e desligado (resultado do Dockerfile, não muda). Contentor = o computador ligado a trabalhar. Da mesma imagem ligam-se vários contentores. O aluno usa a comparação do computador (e não da caixa) e funciona bem.
+- Confusão que já foi resolvida: `RUN` (instrução do Dockerfile, corre no build, fica gravado na imagem) vs `docker run` (comando do terminal, o botão ON). `CMD` corre no arranque, é um post-it na imagem: não cria camada (0B no docker history).
+- PID 1: o contentor vive enquanto o PID 1 viver. Daemon = programa que vai para segundo plano (o processo inicial cria uma cópia nos bastidores e termina). Por isso nginx com `daemon on` fecha o contentor logo. `daemon off` torna o nginx o PID 1. Truque do `tail -f`: mascara o crash e o restart nunca dispara. O Docker reinicia o contentor (não faz reboot) e só se houver `restart:` no compose.
+- Sem comando, `docker run debian:bookworm` usa o CMD da imagem (`bash`), que sai logo sem terminal. Com `-it` fica vivo até `exit`. Ligação à regra: bash solto proibido na avaliação.
+- O que se escreve no fim do `docker run` substitui o CMD da imagem.
+- Daemon NÃO é uma dependência (o aluno perguntou): é um tipo de programa.
+- `debian:bookworm` vem do Docker Hub, é a única imagem pronta permitida (subject exclui Alpine/Debian da proibição). O Dockerfile é do aluno, a imagem base não.
+
+**Exercícios feitos em treino/aula1:**
+- docker run teste1 (echo, saiu logo) e teste2 (sleep 30, ficou Up e depois Exited). Aluno descreveu os estados corretamente. Falta apagar: `docker rm teste1 teste2` (pelo nome, nunca prune).
+- Dockerfile de treino (3 linhas: FROM debian:bookworm, RUN echo "escrito durante o build" > /nota.txt, CMD ["cat", "/nota.txt"]) construído como `treino-aula1:1.0`. docker history percebido (FROM 133MB, RUN 8.19kB, CMD 0B).
+- Provou que o `RUN` corre só no build: a data do /nota.txt não muda entre runs. Respondeu certo ("usa o que foi criado no build").
+
+**Segunda sessão (fecho da Aula 1):**
+- Cache e camadas: viu o `CACHED`, perguntou o que acontece ao trocar a ordem dos `RUN` (explicado: a cache depende da linha e do que está por baixo). Percebeu que o passo lento (instalar o NGINX) fica em cima e a configuração em baixo.
+- Tags: percebeu que sem tag o Docker põe `latest`, que a `latest` não muda sozinha e que `FROM debian` sem tag viola a regra.
+- Comandos: praticou `run -d`, `logs`, `exec -it`, `stop`, `rm`, `rm -f`. Percebeu que `exit` de um `exec` não pára o contentor e que apagar o contentor não apaga a imagem. Explicado que a imagem treino-aula1 também tem Debian (e `sh`) e que os logs são guardados pelo Docker.
+- `daemon off`: precisou de outra explicação (segurança da loja, experiência `sh -c 'sleep 600 &'` vs sem `&`). Esclarecido que não é uma instrução do Dockerfile, é uma opção do NGINX; php-fpm usa `-F`; mysqld já fica à frente. Distinguidos `daemon off`, `docker run -d` e o Docker daemon.
+
+**Respostas às perguntas finais:**
+1. RUN vs CMD: certo (RUN no docker build, CMD no arranque do contentor).
+2. NGINX fecha logo: certo (ver PID 1 e daemon off, investigar com docker logs).
+3. `tail -f`: certo (o tail fica como PID 1 e o contentor nunca vai abaixo mesmo que o nginx falhe).
+4. Cache: parcial (disse que depende de onde mudou a linha; foi preciso completar a ordem das linhas).
+- Extra: MariaDB não precisa de daemon off porque já fica à frente (certo). Perante um programa desconhecido que fecha o contentor, procurar se vai para segundo plano e como o manter à frente (certo). Na fala trocou o sentido uma vez: no NGINX e no php-fpm especifica-se para NÃO irem para as traseiras.
+
+**A rever no início da Aula 2 (rápido):** ordem das linhas e cache; o sentido de `daemon off`.
+
+**Limpeza por confirmar (pelo nome, nunca prune):** contentores teste1, teste2, teste5, teste6 e a imagem treino-aula1:latest, se ainda existirem.
+
+### Aula 2 (concluída)
+
+**Aquecimento já feito, as 3 respostas certas:**
+1. Cache: o que é lento e muda pouco (instalar o NGINX) fica em cima, e só se refaz da linha mudada para baixo.
+2. `daemon off`: manda o NGINX ficar à frente; sem isso vai para trás e o contentor acaba.
+3. Dados num contentor sem volume: ficam dentro do contentor e perdem-se ao eliminá-lo.
+
+**Ideia já explicada:** cada contentor tem um disco próprio por cima da imagem; `stop` é desligar (o disco fica), `rm` é deitar o computador ao lixo.
+
+**Experiências feitas pelo aluno (contentor `caderno`):**
+- `stop`/`start` mantém o ficheiro; `rm` e `run` novo (mesmo nome e imagem) perde-o.
+- Volume `treino-pen` em `/dados`: `/dados/a.txt` sobreviveu ao `rm`, `/tmp/b.txt` não. Viu com `sudo ls` a pasta `_data` em /var/lib/docker/volumes.
+- Volume `treino-gaveta` (driver local, type=none, o=bind, device=/home/tfilipe-/data/treino-aula2): viu o `device` no inspect e o `c.txt` na gaveta. `docker volume rm` não apagou a pasta.
+- Bind mount da mesma pasta: mesmo ficheiro, nenhum volume novo em `docker volume ls`.
+
+**Dúvidas que teve (e foram explicadas):** `-it` vs `-ai` (descobriu sozinho que `-a` sem `-i` parece bloqueado); para que serve `-v`; `run` (cria e liga) vs `start`; onde é criado o `/dados`; assustou-se com o `volume create` comprido (não precisa de o decorar, na avaliação usam-se `volume ls` e `volume inspect`; tem de saber explicar).
+
+**Respostas às perguntas finais (por voz):**
+1. stop vs rm: certo, incluindo que o volume mantém os ficheiros noutro contentor.
+2. Provar ao avaliador: parcial (disse `ls` na pasta). Faltava `docker volume ls` e `docker volume inspect <nome>`, procurar o `device` com /home/tfilipe-/data.
+3. Named volume vs bind mount: parcial (nome vs caminho, e que o subject exige named volume). Faltava: o named volume fica registado no Docker, o bind mount não é um volume.
+4. fclean sem apagar a pasta: certo (a MariaDB encontra os dados e não cria de novo). Completado: as passwords antigas continuam a valer.
+
+**A rever no início da Aula 3 (rápido):** `volume inspect` e o que procurar; named volume vs bind mount.
+
+**Limpeza por confirmar (pelo nome, nunca prune):** volume `treino-pen` e pasta /home/tfilipe-/data/treino-aula2. O contentor `caderno` e os contentores teste* já não existem. As pastas data/mariadb e data/wordpress são do projeto, não apagar.
+
+**Por fazer:** autoavaliação da secção A3 (Volumes) de aulas/CHECKLIST-AVALIACAO.md.
+
+### Aula 3 (concluída, 14 dez)
+
+**Revisão inicial de volumes:** certa no essencial (`volume ls`, `volume inspect`, nome vs caminho). Completado: procurar o `device` em `Options` (não o `Mountpoint`); o named volume fica registado no Docker e é o que o subject exige.
+
+**Ensinado e experimentado (pasta aula3-redes/):**
+- Rede = router de casa; DNS = lista de contactos; o IP pode mudar, o nome não.
+- Criou `treino-rede` (driver bridge); `getent hosts alfa` deu o IP. Na `bridge` por defeito não há DNS por nomes.
+- Portas: dentro da rede não é preciso publicar. Com um NGINX de treino (Dockerfile escrito por ele) viu: `curl http://web` de um contentor dá 200; do terminal, sem `-p`, erro 7 (e erro 6 pelo nome, teste que fez sozinho); com `-p 8080:80` publicou a porta (fora : dentro).
+- `--network host` (só treino) e `links:`/`--link` proibidos; linha `networks` obrigatória no compose.
+- Treino arrumado: contentor web, treino-rede e imagem treino-web apagados (o Dockerfile ficou na pasta).
+
+**Dificuldades e como se resolveram:**
+- Escreveu `443:80` para o projeto: a direita é onde o programa atende, logo `443:443`.
+- `host`: pensou que o `host` do `docker network ls` era outra coisa que não a "host network". São a mesma. Ajudou a comparação do hóspede sem quarto próprio e o facto de dois NGINX em `host` não poderem usar ambos a 80.
+- `localhost`: ajudou "localhost = aqui, muda conforme quem o diz" e separar o quem (nome) da porta.
+
+**Respostas às perguntas finais (por voz):**
+1. O que é uma docker network: certo mas curto (rede privada). Para a defesa, juntar: falam entre si pelo nome.
+2. Docker network vs host network: parcial à primeira; certo depois de nova explicação.
+3. Caminho do pedido: certo na ordem (443, nginx, wordpress, mariadb); faltou `wordpress:9000` e disse 3386 em vez de 3306 (pode ser da voz).
+4. `localhost`: confuso à primeira; depois certo (localhost é o próprio WordPress, escreve-se `mariadb` e o DNS converte para IP).
+
+**A rever no início da Aula 4 (rápido):** os três nomes e portas (nginx 443, wordpress:9000, mariadb:3306) e a diferença docker network vs host network.
+
+**Por fazer:** autoavaliação das secções A3 (Volumes) e A4 (Redes) de aulas/CHECKLIST-AVALIACAO.md.
+
+**Notas pedagógicas sobre o aluno:**
+- Quer aprender Docker a sério, mas com foco no que o projeto e a avaliação pedem.
+- Responde por voz (a transcrição pode trocar palavras, interpreta com cuidado e confirma).
+- Troca facilmente RUN/docker run e "escrever" vs "mostrar". Usa verbos precisos.
+- Gosta de ver o porquê com experiências curtas e comparações do dia a dia (computador).
+- Quando algo não está claro, pergunta logo. Parar e explicar de outra forma.

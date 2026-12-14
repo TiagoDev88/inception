@@ -1,0 +1,95 @@
+Scale for project Inception (folha de avaliação, colada pelo aluno)
+You should evaluate 1 student in this team
+
+Preliminaries
+- Cheating: avaliação pára, flag "Cheat".
+- Um .env local e/ou docker secrets são permitidos. Se houver credenciais, API keys ou passwords no repositório Git fora de ficheiros de secrets criados durante a avaliação, a avaliação pára e a nota é 0.
+- A defesa só acontece se o aluno estiver presente.
+- Se não houver trabalho entregue (ou ficheiros/pasta/nomes errados), nota 0.
+- É preciso fazer git clone do repositório na estação do aluno (num diretório vazio).
+
+General instructions
+- Todos os ficheiros de configuração dentro de uma pasta srcs, na raiz do repositório.
+- Um Makefile na raiz do repositório.
+- Antes de começar, o avaliador corre: "docker stop $(docker ps -qa); docker rm $(docker ps -qa); docker rmi -f $(docker images -qa); docker volume rm $(docker volume ls -q); docker network rm $(docker network ls -q) 2>/dev/null"  (PERIGO no WSL do aluno por causa dos volumes juno_*: nunca correr aqui)
+- docker-compose.yml: NÃO pode ter 'network: host' nem 'links:'. Senão a avaliação acaba.
+- docker-compose.yml: TEM de ter 'network(s)'. Senão a avaliação acaba.
+- Makefile e scripts com Docker: NÃO pode haver '--link'.
+- Dockerfiles: se houver 'tail -f' ou qualquer comando em background no ENTRYPOINT, acaba. Igual se 'bash' ou 'sh' forem usados sem ser para correr um script (ex: 'nginx & bash' ou 'bash').
+- Os contentores têm de ser construídos a partir da penúltima versão estável de Alpine ou Debian.
+- Se o entrypoint for um script (ex: ENTRYPOINT ["sh", "my_entrypoint.sh"]), não pode correr nada em background.
+- Nenhum script pode ter loops infinitos. Proibidos: 'sleep infinity', 'tail -f /dev/null', 'tail -f /dev/random'.
+- Correr o Makefile.
+
+Mandatory part
+Activity overview. O aluno tem de explicar em termos simples:
+- Como funcionam o Docker e o docker compose
+- A diferença entre uma imagem Docker usada com docker compose e sem docker compose
+- O benefício do Docker comparado com VMs
+- A pertinência da estrutura de diretórios exigida no projeto
+
+README check
+- README.md na raiz do repositório.
+- A primeira linha tem de ser (em itálico): "This project has been created as part of the 42 curriculum by <login...>"
+- Secções mínimas: Description, Instructions, Resources (com explicação de como a IA foi usada).
+- Se faltar algo, a avaliação acaba.
+
+Documentation check
+- USER_DOC.md e DEV_DOC.md na raiz.
+- USER_DOC.md: instruções básicas para utilizador/administrador (arrancar/parar a stack, aceder ao site e ao painel de admin, gerir credenciais, verificações básicas).
+- DEV_DOC.md: instruções para programadores (pré-requisitos, setup, uso do Makefile, comandos docker compose, persistência de dados).
+- Se faltar algum ou estiver vazio, a avaliação acaba.
+
+Simple setup
+- NGINX acessível só pela porta 443.
+- Tem de ser usado um certificado SSL/TLS.
+- O WordPress tem de estar instalado e configurado (não se pode ver a página de instalação). Abrir https://login.42.fr. Não pode ser possível aceder por http://login.42.fr.
+
+Docker Basics
+- Um Dockerfile por serviço, nenhum vazio.
+- O aluno escreveu os seus Dockerfiles e construiu as suas imagens. Proibido usar imagens prontas ou serviços como o DockerHub.
+- Cada Dockerfile começa com 'FROM alpine:X.X.X' ou 'FROM debian:XXXXX' (ou outra imagem local).
+- As imagens têm o mesmo nome que o serviço correspondente.
+- O Makefile monta todos os serviços via docker compose, sem crashes.
+
+Docker Network
+- Verificar docker-network no docker-compose.yml e com 'docker network ls'.
+- O aluno explica de forma simples o que é uma docker-network.
+
+NGINX with SSL/TLS
+- Dockerfile existe.
+- 'docker compose ps' mostra o contentor (a flag -p é autorizada).
+- Tentar aceder por http (porta 80): não pode ligar.
+- https://login.42.fr/ mostra o WordPress configurado.
+- TLS v1.2 ou v1.3 obrigatório e demonstrado. O certificado pode ser self-signed.
+
+WordPress with php-fpm and its volume
+- Dockerfile existe, sem NGINX lá dentro.
+- 'docker compose ps' mostra o contentor.
+- Volume: 'docker volume ls' e 'docker volume inspect <nome>' têm de mostrar o caminho '/home/login/data/'.
+- Poder adicionar um comentário com o utilizador WordPress disponível.
+- Entrar com a conta de administrador. O username de admin NÃO pode conter 'admin' nem 'Admin' (ex: admin, administrator, Admin-login, admin-123).
+- Editar uma página no painel e ver a alteração no site.
+
+MariaDB and its volume
+- Dockerfile existe, sem NGINX lá dentro.
+- 'docker compose ps' mostra o contentor.
+- Volume com o caminho '/home/login/data/' no 'docker volume inspect'.
+- O aluno explica como fazer login na base de dados. A base de dados não pode estar vazia.
+
+Persistence
+- Reiniciar a máquina virtual, voltar a lançar o docker compose, verificar que tudo funciona e que WordPress e MariaDB continuam configurados. As alterações feitas antes ainda lá estão.
+
+Configuration modification
+- O avaliador pede ao aluno para mudar a configuração de um serviço (por exemplo a porta).
+- O avaliador escolhe o serviço e a nova porta (desde que esteja livre).
+- O aluno reconstrói e reinicia o projeto.
+- O serviço tem de continuar acessível e funcional.
+
+Bonus (só se a parte obrigatória estiver perfeita)
+- Redis cache para o WordPress.
+- Servidor FTP apontando para o volume do WordPress.
+- Site estático simples em qualquer linguagem exceto PHP.
+- Adminer.
+- Um serviço à escolha (tem de ser justificado na defesa).
+- 1 ponto por bónus autorizado.

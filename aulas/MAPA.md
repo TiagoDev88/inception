@@ -1,0 +1,44 @@
+# Mapa do Inception: onde estive, onde estou, para onde vou
+
+Este é o primeiro ficheiro a abrir. Atualiza-se no fim de cada aula.
+
+## Onde estou
+
+**Aula 4 (docker compose).** Já percebi a ideia e escrevi o primeiro `docker-compose.yml` de treino.
+**Próximo passo:** arrancá-lo (`docker compose up -d --build`, `ps`, `curl`).
+
+## O caminho
+
+Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
+
+| Estado | Aula | Tema | Apontamento para rever | Checklist | Código no projeto |
+|---|---|---|---|---|---|
+| ✅ | 1 | Imagens, Dockerfile, PID 1 | [01](../study/01-docker-basico.md) | A1, A2 | (só treino) |
+| ✅ | 2 | Volumes | [05, volumes](../study/05-docker-compose.md) | A3 (3 pontos ainda `[~]`) | (só treino) |
+| ✅ | 3 | Redes | [05, rede](../study/05-docker-compose.md) | A4 | (só treino) |
+| 👉 | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | `srcs/docker-compose.yml` vazio |
+| ⬜ | 5 | MariaDB | [02](../study/02-mariadb.md) | A6 | escrita na escola, falta rever linha a linha |
+| ⬜ | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | Dockerfile vazio |
+| ⬜ | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | Dockerfile vazio |
+| ⬜ | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | `Makefile` vazio; `.gitignore` e exemplos feitos |
+| ⬜ | 9 | README, USER_DOC, DEV_DOC | [07](../study/07-documentacao.md) | Parte B | vazios |
+| ⬜ | 10 | Ensaio da defesa | [08](../study/08-testes-avaliacao.md) | tudo | |
+| ⬜ | Final | Guia para a VM da escola | | | |
+
+## Para começar e acabar
+
+
+## Para que serve cada ficheiro
+
+| Ficheiro | Para quê |
+|---|---|
+| `aulas/MAPA.md` | ver num minuto onde estou |
+| `aulas/PROGRESSO.md` | detalhe de cada aula: o que percebi, dúvidas e respostas |
+| `study/` | apontamentos por tema, para rever |
+| `aulas/CHECKLIST-AVALIACAO.md` | testar-me com as perguntas da defesa |
+| `aulas/FOLHA-AVALIACAO-PASSO-A-PASSO.md` | ensaiar pela ordem da folha |
+
+## Avisos
+
+- Os apontamentos têm soluções completas: no projeto, só escrevo o que sei explicar.
+- Em casa **nunca** correr `docker system prune -a` (aparece no `study/README.md`): há volumes `juno_*` de outro projeto.
