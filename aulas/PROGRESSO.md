@@ -228,3 +228,20 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 3. Porque só o NGINX tem `ports:`: certo (é o único exposto para fora da rede Docker).
 
 **A rever no início da Aula 8 (rápido):** certificado autoassinado e o aviso do browser.
+
+### Aula 8 (concluída, 15 dez, na VM da escola)
+
+**Escrito pelo aluno e revisto:** `Makefile` com `all`, `up`, `down`, `clean`, `fclean`, `re` e `.PHONY`. O `.env` e os secrets ficaram feitos na Aula 6.
+
+**Ligação ao que já sabia:** comparou com o Makefile do webserv. `up` e `down` são nomes escolhidos por nós, como o `val` e o `test` dele; a cache do Docker faz o papel dos `.o`.
+
+**Testado na VM:** `make`, `make down` e `make re`. O `re` apagou os dados e o WordPress reinstalou-se sozinho. O aluno viu o site no Firefox, entrou como administrador e editou uma página.
+
+**Respostas:**
+1. Porque o `fclean` precisa de `sudo`: certo (os ficheiros foram criados pelo contentor).
+2. Depois de um `make clean`, o `setup.sh` reinstala o WordPress: trocou o `clean` com o `fclean`. Corrigido: o `clean` não apaga `~/data`, por isso o `if` é saltado; só o `fclean` apaga os dados.
+3. Perguntou se a password pode conter `admin`: pode, a regra é só para o nome do administrador.
+
+**A rever no início da Aula 9 (rápido):** diferença entre `down`, `clean` e `fclean`.
+
+**A treinar na Aula 10:** `git clone` numa pasta nova, criar o `.env` e os secrets a partir dos `.example`, e `make`.

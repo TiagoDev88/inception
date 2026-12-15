@@ -4,8 +4,8 @@ Este é o primeiro ficheiro a abrir. Atualiza-se no fim de cada aula.
 
 ## Onde estou
 
-**Aula 7 (NGINX com TLS) concluída: o site funciona.** A seguir: Aula 8 (Makefile).
-**Próximo passo:** escrever o `Makefile`, com o [apontamento 06](../study/06-makefile.md). Para rever o NGINX: [apontamento 04](../study/04-nginx.md).
+**Aula 8 (Makefile) concluída: o projeto arranca com `make`.** A seguir: Aula 9 (documentação).
+**Próximo passo:** escrever o `README.md`, o `USER_DOC.md` e o `DEV_DOC.md`, em inglês, com o [apontamento 07](../study/07-documentacao.md).
 
 ## O caminho
 
@@ -20,8 +20,8 @@ Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
 | ✅ | 5 | MariaDB | [MARIADB.md](MARIADB.md) | A6 (2 pontos `[~]`) | feita e ligada no compose |
 | ✅ | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | feito e testado na VM |
 | ✅ | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | feito e testado na VM |
-| 👉 | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | `Makefile` vazio; `.gitignore` e exemplos feitos |
-| ⬜ | 9 | README, USER_DOC, DEV_DOC | [07](../study/07-documentacao.md) | Parte B | vazios |
+| ✅ | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | feito e testado na VM |
+| 👉 | 9 | README, USER_DOC, DEV_DOC | [07](../study/07-documentacao.md) | Parte B | vazios |
 | ⬜ | 10 | Ensaio da defesa | [08](../study/08-testes-avaliacao.md) | tudo | |
 | ⬜ | Final | Guia para a VM da escola | | | |
 
