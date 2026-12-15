@@ -209,3 +209,22 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 3. Sem o `-F`: certo (vai para segundo plano); faltou dizer que o contentor pára.
 
 **A rever no início da Aula 7 (rápido):** o que é o php-fpm e o que é o WordPress; uma porta tem dois lados (mudar a 9000 obriga a mexer no `www.conf` e no `nginx.conf`); o comando para entrar na base de dados.
+
+### Aula 7 (concluída, 15 dez, na VM da escola)
+
+**Escrito pelo aluno e revisto:** `nginx.conf`, `Dockerfile` e `.dockerignore` do NGINX, e o serviço `nginx` no compose. Erro apanhado: faltava instalar o `openssl`.
+
+**Percebido:** `http://` é recusado porque não há nada na porta 80 (certo à primeira). Mudar a porta do php-fpm obriga a mexer no `www.conf` e no `nginx.conf` (certo, depois de ter falhado antes do NGINX).
+
+**Comparou com as versões de dois colegas:** certificado no build ou no arranque, ambos servem. Ficou com a sua (build, sem script).
+
+**Testado na VM:** site, login, post e CSS com código 200; porta 80 recusada; TLSv1.1 recusado, 1.2 e 1.3 aceites; só a 443 publicada; PID 1 certo nos três.
+
+**Por confirmar pelo aluno:** abrir o site no Firefox da VM, entrar como administrador, editar uma página, comentar com o outro utilizador.
+
+**Respostas finais:**
+1. Porque há aviso no browser se está cifrado: não sabia. Explicado: cifrar e provar a identidade são coisas diferentes; o certificado é assinado por nós e não por uma entidade reconhecida.
+2. Imagem vs `.php`: certo (o NGINX entrega a imagem e o CSS, o PHP vai para o php-fpm).
+3. Porque só o NGINX tem `ports:`: certo (é o único exposto para fora da rede Docker).
+
+**A rever no início da Aula 8 (rápido):** certificado autoassinado e o aviso do browser.
