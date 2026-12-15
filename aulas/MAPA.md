@@ -4,8 +4,8 @@ Este é o primeiro ficheiro a abrir. Atualiza-se no fim de cada aula.
 
 ## Onde estou
 
-**Aula 5 (MariaDB) concluída.** A seguir: Aula 6 (WordPress + php-fpm).
-**Próximo passo:** rever `.env` vs `secrets/` e escrever o contentor do WordPress, com o [apontamento 03](../study/03-wordpress.md). Para rever a MariaDB: [MARIADB.md](MARIADB.md).
+**Aula 6 (WordPress + php-fpm) concluída.** A seguir: Aula 7 (NGINX com TLS).
+**Próximo passo:** escrever o contentor do NGINX, com o [apontamento 04](../study/04-nginx.md), e juntá-lo ao compose. Para rever o WordPress: [apontamento 03](../study/03-wordpress.md).
 
 ## O caminho
 
@@ -16,10 +16,10 @@ Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
 | ✅ | 1 | Imagens, Dockerfile, PID 1 | [01](../study/01-docker-basico.md) | A1, A2 | (só treino) |
 | ✅ | 2 | Volumes | [05, volumes](../study/05-docker-compose.md) | A3 (3 pontos ainda `[~]`) | (só treino) |
 | ✅ | 3 | Redes | [05, rede](../study/05-docker-compose.md) | A4 | (só treino) |
-| ✅ | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | `srcs/docker-compose.yml` vazio |
-| ✅ | 5 | MariaDB | [MARIADB.md](MARIADB.md) | A6 (2 pontos `[~]`) | feita e testada à mão; falta ligar no compose |
-| 👉 | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | Dockerfile vazio |
-| ⬜ | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | Dockerfile vazio |
+| ✅ | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | MariaDB e WordPress feitos; falta o NGINX |
+| ✅ | 5 | MariaDB | [MARIADB.md](MARIADB.md) | A6 (2 pontos `[~]`) | feita e ligada no compose |
+| ✅ | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | feito e testado na VM |
+| 👉 | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | Dockerfile vazio |
 | ⬜ | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | `Makefile` vazio; `.gitignore` e exemplos feitos |
 | ⬜ | 9 | README, USER_DOC, DEV_DOC | [07](../study/07-documentacao.md) | Parte B | vazios |
 | ⬜ | 10 | Ensaio da defesa | [08](../study/08-testes-avaliacao.md) | tudo | |

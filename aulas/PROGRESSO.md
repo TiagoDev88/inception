@@ -190,3 +190,22 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 **A rever no início da Aula 6 (rápido):** `.env` vs `secrets/`; o comando para entrar na base de dados.
 
 **Limpeza por confirmar (pelo nome, nunca prune):** contentor `mariadb` e volume `treino-aula5-db`. Os `secrets/db_*.txt` de teste existem em casa (fora do Git); `srcs/.env` ainda não.
+
+### Aula 6 (concluída, 15 dez, na VM da escola)
+
+**Revisão inicial:** `.env` vs `secrets/` certa. O comando para entrar na base de dados foi dado outra vez (não respondeu). Caminho do pedido e as três portas (443, 9000, 3306): certo à primeira.
+
+**Escrito pelo aluno e revisto:** `www.conf`, `setup.sh`, `Dockerfile` e `.dockerignore` do WordPress, `srcs/.env` e `secrets/credentials.txt`. O `srcs/docker-compose.yml` (MariaDB e WordPress) foi dado completo pelo professor, a pedido dele: rever linha a linha.
+
+**Erros que apanhou no Dockerfile:** `ENTRYPOINT[` sem espaço, faltava o `WORKDIR` e o `chmod +x` do `setup.sh`, e um `\` a mais no fim de um `RUN`.
+
+**Testado na VM:** `mariadb` healthy e `wordpress` ligado, WordPress instalado com 2 utilizadores, PID 1 certo nos dois, root sem password recusado. Depois de `down` e `up`, os dados ficaram e o `setup.sh` saltou a instalação (logs vazios).
+
+**Dúvidas que teve:** de onde vêm o `www.conf` e os scripts (fontes guardadas em study/02 e study/03); se pode escolher outras portas; se o `healthcheck` é obrigatório (não é) e a diferença para o `depends_on`; nome do volume vs nome da pasta.
+
+**Respostas finais:**
+1. Porquê WordPress e php-fpm juntos e o NGINX à parte: parcial. Disse que o php-fpm faz parte do WordPress; corrigido: é um programa separado que executa o PHP do WordPress.
+2. Como sabe que a MariaDB está pronta: certo (`healthcheck`); faltou o `depends_on` com `service_healthy`.
+3. Sem o `-F`: certo (vai para segundo plano); faltou dizer que o contentor pára.
+
+**A rever no início da Aula 7 (rápido):** o que é o php-fpm e o que é o WordPress; uma porta tem dois lados (mudar a 9000 obriga a mexer no `www.conf` e no `nginx.conf`); o comando para entrar na base de dados.
