@@ -37,6 +37,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  nginx:
+    build:
+      context: requirements/nginx
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    image: nginx:1.0
+    container_name: nginx
+    ports:
+      - "443:443"
+    volumes:
+      - wp_data:/var/www/html
+    networks:
+      - inception
+    depends_on:
+      - wordpress
+    restart: unless-stopped
+
 networks:
   inception:
     driver: bridge
