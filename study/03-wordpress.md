@@ -227,3 +227,27 @@ docker rmi wordpress
 6. Porque é que o administrador não se pode chamar `admin`?
 7. Para que serve o `-F` no `php-fpm8.2 -F`?
 8. Como é que o script espera pelo MariaDB sem usar um loop?
+
+## De onde veio o `setup.sh` (fontes)
+
+O script não foi copiado de uma página. Foi escrito com ajuda de IA, juntando peças que estão
+documentadas. Abre cada link antes da defesa: no README só cito o que consultei.
+
+| No script | Fonte |
+|---|---|
+| `wp core download` | https://developer.wordpress.org/cli/commands/core/download/ |
+| `wp config create`, `--skip-check` | https://developer.wordpress.org/cli/commands/config/create/ |
+| `wp core install`, `--skip-email` | https://developer.wordpress.org/cli/commands/core/install/ |
+| `wp user create`, `--user_pass` | https://developer.wordpress.org/cli/commands/user/create/ |
+| `php-fpm8.2 -F` | https://manpages.debian.org/bookworm/php8.2-fpm/php-fpm8.2.8.en.html |
+| `www.conf` (`listen`, `pm.max_children`...) | https://www.php.net/manual/en/install.fpm.configuration.php |
+| `/run/secrets/...` | https://docs.docker.com/compose/how-tos/use-secrets/ |
+| `ENTRYPOINT`, PID 1 | https://docs.docker.com/reference/dockerfile/ |
+| `grep`, `cut`, `set -e`, `exec` | no terminal: `man grep`, `man cut`, `help set`, `help exec` |
+
+**Script completo para comparar** (imagem oficial do WordPress, maior e diferente do meu, mas também
+prepara o WordPress no arranque e acaba com um `exec`):
+https://github.com/docker-library/wordpress/blob/master/docker-entrypoint.sh
+
+**Para a defesa:** "O script foi feito com ajuda de IA, a partir da documentação do wp-cli e do
+Docker. Cada comando está nestas páginas e sei explicar o que faz."

@@ -230,3 +230,31 @@ git push
 5. O que faz o `exec` na última linha? O que aconteceria sem ele?
 6. Onde estão as passwords e porque não estão no Dockerfile nem no `.env`?
 7. O `EXPOSE 3306` torna o MariaDB acessível a partir do browser? Porquê?
+
+## De onde veio o `init.sh` (fontes)
+
+O script não foi copiado de uma página. Foi escrito com ajuda de IA, juntando peças que estão
+documentadas. Abre cada link antes da defesa: no README só cito o que consultei.
+
+A versão atual do `init.sh` está explicada em [aulas/MARIADB.md](../aulas/MARIADB.md).
+
+| No script | Fonte |
+|---|---|
+| `mariadb-install-db --user --datadir` | https://mariadb.com/docs/server/clients-and-utilities/deployment-tools/mariadb-install-db |
+| `mariadbd --bootstrap`, `--user` | https://mariadb.com/docs/server/server-management/starting-and-stopping-mariadb/mariadbd-options |
+| `CREATE DATABASE IF NOT EXISTS` | https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-database |
+| `CREATE USER ... '%' IDENTIFIED BY` | https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/create-user |
+| `ALTER USER` | https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/alter-user |
+| `GRANT ALL PRIVILEGES` | https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/grant |
+| `FLUSH PRIVILEGES` | https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/flush-commands/flush |
+| `bind-address` (no `50-server.cnf`) | https://mariadb.com/docs/server/mariadb-quickstart-guides/mariadb-remote-connection-guide |
+| `/run/secrets/...` | https://docs.docker.com/compose/how-tos/use-secrets/ |
+| `ENTRYPOINT`, PID 1 | https://docs.docker.com/reference/dockerfile/ |
+| `set -e`, `exec` | no terminal: `help set` e `help exec` |
+
+**Script completo para comparar** (imagem oficial da MariaDB, muito maior que o meu, mas também usa
+`mariadb-install-db` e `CREATE USER` e acaba com um `exec`):
+https://github.com/MariaDB/mariadb-docker/blob/master/docker-entrypoint.sh
+
+**Para a defesa:** "O script foi feito com ajuda de IA, a partir da documentação da MariaDB e do
+Docker. Cada comando está nestas páginas e sei explicar o que faz."
