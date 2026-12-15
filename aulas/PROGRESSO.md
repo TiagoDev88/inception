@@ -6,7 +6,7 @@ Cada aula faz-se numa sessão própria. Quem começa uma sessão lê este fichei
 ## Estado atual
 
 - Subject (v5.4) e folha de avaliação lidos. aulas/avaliacao.txt criado a partir do texto colado. Para ler o subject em texto: `pdftotext -layout aulas/subject.pdf <destino>` (poppler já instalado).
-- Aulas 1 a 5 CONCLUÍDAS. Próxima: Aula 6 (WordPress + php-fpm), numa sessão nova (em casa criada pela sessão principal; na escola, conversa nova em inception/).
+- Aulas 1 a 9 CONCLUÍDAS (documentação escrita; as 3 perguntas finais da Aula 9 ficaram por responder). Próxima: Aula 10 (ensaio da defesa), marcada para 16 dez.
 - Pastas de treino em ~/inception-aulas/treino/ (fora do inception/, não é Git), uma por aula com o tema no nome: aula1-imagens-cache-comandos/ e aula2-volumes/. A da Aula 3 será aula3-redes/.
 
 ## Trabalho feito na escola (11 dez, visto em casa a 14 dez)
@@ -34,10 +34,10 @@ O aluno preferiu um só repositório: aulas/ e treino/ passam para dentro do inc
 | 3 | Redes | Concluída |
 | 4 | docker compose | Concluída |
 | 5 | MariaDB | Concluída |
-| 6 | WordPress + php-fpm | Por começar |
-| 7 | NGINX com TLS | Por começar |
-| 8 | Makefile, .gitignore, .env e secrets | Por começar |
-| 9 | README.md, USER_DOC.md, DEV_DOC.md (inglês) | Por começar |
+| 6 | WordPress + php-fpm | Concluída |
+| 7 | NGINX com TLS | Concluída |
+| 8 | Makefile, .gitignore, .env e secrets | Concluída |
+| 9 | README.md, USER_DOC.md, DEV_DOC.md (inglês) | Concluída |
 | 10 | Ensaio da defesa (incluindo mudar a porta de um serviço) | Por começar |
 | Final | Guia completo para replicar tudo na VM da escola | Por começar |
 
@@ -245,3 +245,20 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 **A rever no início da Aula 9 (rápido):** diferença entre `down`, `clean` e `fclean`.
 
 **A treinar na Aula 10:** `git clone` numa pasta nova, criar o `.env` e os secrets a partir dos `.example`, e `make`.
+
+### Aula 9 (concluída, 15 dez, na VM da escola)
+
+**Escrito pelo professor, a pedido do aluno (exceção):** `README.md`, `USER_DOC.md` e `DEV_DOC.md`, em inglês. A descrição e as quatro comparações do README partem das respostas do aluno. Os três estão no GitHub. O aluno tem de os ler e saber explicar cada frase.
+
+**Percebido:** perguntou se o `USER_DOC` não devia ser diferente do `DEV_DOC`. Tinha razão: a mudança das passwords da base de dados era técnica demais e passou para o `DEV_DOC`.
+
+**Testado na VM:** nomes dos volumes e da rede, pastas dos dados, `nginx -t` e `docker ps`. O comando `wp config set` foi testado só numa cópia do `wp-config.php`.
+
+**Perguntas finais, por responder (começar a Aula 10 por aqui):**
+1. Porque é que mudar o `credentials.txt` não muda a password do WordPress, mas mudar o `db_root_password.txt` muda a do root da MariaDB?
+2. Depois de `make clean`, os volumes do Docker desaparecem. Porque é que o site volta igual com `make`?
+3. Se mudares só o `db_password.txt` e reiniciares, o que deixa de funcionar e porquê?
+
+**Por fazer antes da entrega:**
+- Mudar a password da base de dados: apareceu no ecrã num teste do professor. Seguir o `DEV_DOC.md`, o que testa também o comando a sério.
+- Confirmar a secção "AI usage" do README, sobretudo a frase "studied line by line", e abrir os 6 links de Resources.
