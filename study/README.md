@@ -15,6 +15,7 @@
 | [06-makefile.md](06-makefile.md) | Makefile | ✅ |
 | [07-documentacao.md](07-documentacao.md) | README, USER_DOC, DEV_DOC (o que escrever) | ✅ |
 | [08-testes-avaliacao.md](08-testes-avaliacao.md) | Testes para fazer antes da avaliação | ✅ |
+| [LINKS.md](LINKS.md) | Todos os links da documentação, com o que procurar em cada um | ✅ |
 
 ## Ordem de construção
 
