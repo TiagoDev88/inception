@@ -15,6 +15,8 @@ Feita a partir da folha de avaliação (aulas/avaliacao.txt) e do subject v5.4.
 
 ---
 
+Os comandos, com o que fazem, estão em [COMANDOS.md](COMANDOS.md).
+
 ## Parte A: perguntas que tens de saber responder
 
 ### A1. Docker em geral (folha: "Activity overview") · Aula 1 e 4
@@ -25,13 +27,13 @@ Feita a partir da folha de avaliação (aulas/avaliacao.txt) e do subject v5.4.
   O Docker daemon (dockerd) recebe ordens do comando `docker` e cria contentores. Um contentor é um processo isolado que partilha o kernel da máquina, com o seu próprio sistema de ficheiros (vindo de uma imagem), rede e processos. A imagem é construída a partir de um Dockerfile, camada a camada.
   </details>
 
-- [ ] **Como funciona o docker compose?**
+- [x] **Como funciona o docker compose?**
   <details><summary>Ver os pontos</summary>
 
   Lê um ficheiro (docker-compose.yml) que descreve vários serviços, a rede, os volumes e os secrets, e cria tudo de uma vez com `docker compose up`. Em vez de escrever vários `docker run` compridos à mão, a configuração fica escrita num ficheiro e pode ser repetida.
   </details>
 
-- [ ] **Qual é a diferença entre usar uma imagem com docker compose e sem docker compose?**
+- [x] **Qual é a diferença entre usar uma imagem com docker compose e sem docker compose?**
   <details><summary>Ver os pontos</summary>
 
   A imagem é a mesma. Sem compose tens de dar tudo à mão em cada `docker run` (portas, volumes, rede, variáveis, restart) e arrancar os contentores um a um, pela ordem certa. Com compose, isso fica escrito no ficheiro: o compose cria a rede e os volumes, constrói as imagens (`build:`) e arranca os serviços com `depends_on`.
@@ -63,7 +65,7 @@ Feita a partir da folha de avaliação (aulas/avaliacao.txt) e do subject v5.4.
   `RUN` corre durante o build e o resultado fica gravado numa camada da imagem. `CMD` e `ENTRYPOINT` correm quando o contentor arranca. `ENTRYPOINT` é o programa fixo. `CMD` é o comando por defeito (ou os argumentos do ENTRYPOINT), que se pode substituir no `docker run`.
   </details>
 
-- [~] **O que é o PID 1 e porque é que o programa principal tem de ficar em primeiro plano (foreground)?**
+- [x] **O que é o PID 1 e porque é que o programa principal tem de ficar em primeiro plano (foreground)?**
   <details><summary>Ver os pontos</summary>
 
   O PID 1 é o primeiro processo do contentor, e o contentor vive enquanto ele viver. Se o programa for para segundo plano (daemon), o processo inicial termina e o contentor pára. Por isso: `daemon off;` no NGINX, `-F` no php-fpm e `exec mariadbd` no script da MariaDB. O `exec` substitui o script pelo programa, que passa a ser o PID 1 e recebe os sinais (por exemplo o `docker stop`).
@@ -161,16 +163,16 @@ Feita a partir da folha de avaliação (aulas/avaliacao.txt) e do subject v5.4.
 
 ### A6. Serviços · Aulas 5, 6 e 7
 
-- [ ] **Como entras na base de dados e mostras que não está vazia?** (o avaliador pede)
+- [~] **Como entras na base de dados e mostras que não está vazia?** (o avaliador pede)
   <details><summary>Ver os pontos</summary>
 
   `docker exec -it mariadb mariadb -u <user> -p` e depois `SHOW DATABASES; USE wordpress; SHOW TABLES; SELECT user_login FROM wp_users;`
   </details>
 
-- [ ] **O que faz o script de arranque da MariaDB (init.sh)?**
+- [~] **O que faz o script de arranque da MariaDB (init.sh)?**
   <details><summary>Ver os pontos</summary>
 
-  Lê as passwords dos secrets. Se a base de dados ainda não existir no volume, cria as tabelas de sistema, a base de dados, o utilizador do WordPress (com `'%'` para aceitar ligações de outros contentores) e a password do root. No fim faz `exec mariadbd`, para a MariaDB ficar como PID 1.
+  Lê as passwords dos secrets. Se a base de dados ainda não existir no volume, cria as tabelas de sistema. Em todos os arranques garante a base de dados e o utilizador do WordPress (com `'%'` para aceitar ligações de outros contentores) e acerta as passwords do utilizador e do root. No fim faz `exec mariadbd`, para a MariaDB ficar como PID 1.
   </details>
 
 - [ ] **O que é o php-fpm e porque é que o WordPress não tem NGINX lá dentro?**

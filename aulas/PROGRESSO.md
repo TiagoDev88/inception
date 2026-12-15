@@ -6,7 +6,7 @@ Cada aula faz-se numa sessão própria. Quem começa uma sessão lê este fichei
 ## Estado atual
 
 - Subject (v5.4) e folha de avaliação lidos. aulas/avaliacao.txt criado a partir do texto colado. Para ler o subject em texto: `pdftotext -layout aulas/subject.pdf <destino>` (poppler já instalado).
-- Aulas 1, 2, 3 e 4 CONCLUÍDAS. Próxima: Aula 5 (MariaDB), numa sessão nova (em casa criada pela sessão principal; na escola, conversa nova em inception/).
+- Aulas 1 a 5 CONCLUÍDAS. Próxima: Aula 6 (WordPress + php-fpm), numa sessão nova (em casa criada pela sessão principal; na escola, conversa nova em inception/).
 - Pastas de treino em ~/inception-aulas/treino/ (fora do inception/, não é Git), uma por aula com o tema no nome: aula1-imagens-cache-comandos/ e aula2-volumes/. A da Aula 3 será aula3-redes/.
 
 ## Trabalho feito na escola (11 dez, visto em casa a 14 dez)
@@ -33,7 +33,7 @@ O aluno preferiu um só repositório: aulas/ e treino/ passam para dentro do inc
 | 2 | Volumes (named volume, bind mount, /home/tfilipe-/data) | Concluída |
 | 3 | Redes | Concluída |
 | 4 | docker compose | Concluída |
-| 5 | MariaDB | Por começar |
+| 5 | MariaDB | Concluída |
 | 6 | WordPress + php-fpm | Por começar |
 | 7 | NGINX com TLS | Por começar |
 | 8 | Makefile, .gitignore, .env e secrets | Por começar |
@@ -165,3 +165,28 @@ Visão geral do projeto já dada (NGINX 443 -> WordPress+php-fpm 9000 -> MariaDB
 **Limpeza por confirmar (pelo nome, nunca prune):** em treino/aula4-compose correr `docker compose down`; depois volume `aula4-compose_gaveta`, pasta /home/tfilipe-/data/treino-aula4 e imagem `treino-web:1.0`.
 
 **Outras decisões desta sessão:** um só repositório.
+
+### Aula 5 (concluída, 15 dez)
+
+**Revisão inicial:** `stop` vs `down` e com vs sem compose, certas. Dúvida: o compose constrói a imagem? (sim, com `build:`; usar `--build` depois de mudar ficheiros).
+
+**Ensinado e percebido:**
+- Dockerfile linha a linha: catálogo do apt, limpar na mesma camada (respondeu certo), `ENTRYPOINT`, `EXPOSE` só informa.
+- `init.sh`: `set -e`, secrets, `if`, `bootstrap`, `exec`. Disse que não sabe bem SQL (não precisa de decorar, ver aulas/MARIADB.md).
+- `.env` vs `secrets/`: confundiu-se várias vezes; rever.
+
+**Alteração ao init.sh (escrita pelo aluno):** o `fi` passou para logo a seguir ao `mariadb-install-db` (o SQL corre em todos os arranques), acrescentou o `ALTER USER` do utilizador do WordPress e trocou o comentário do `if`. A pedido dele, como exceção, o professor arrumou o cabeçalho, um comentário e a indentação.
+
+**Testado em casa:** imagem `mariadb:1.0`, contentor à mão com secrets por `-v` e volume `treino-aula5-db`. `ps aux` mostrou `mariadbd` como PID 1 (utilizador mysql). Viu `wordpress` e `wpuser@%`. Mudou o secret, fez `docker restart` e voltou a entrar como `wpuser` (não confirmou se testou a password antiga).
+
+**Por verificar:** entrar como root sem password (deve recusar); se um erro no SQL em `bootstrap` faz mesmo parar o script; arranque com volume vazio através do compose.
+
+**Respostas finais (por voz):**
+1. Porquê `exec`: certo (a MariaDB fica PID 1). Antes acertou que sem `exec` o PID 1 era o init.sh e o stop demorava.
+2. Segundo arranque: certo (só salta a criação das tabelas). Não percebia o `bootstrap`; explicado.
+3. Mostrar a base de dados: parcial (`docker exec`, `SHOW DATABASES`; faltava o comando completo e não sabia se root ou wpuser).
+4. Passwords: certo (secrets, para não ficarem expostas). Perguntou se email e utilizador não são sensíveis: ficam no `.env`, que também não vai para o Git.
+
+**A rever no início da Aula 6 (rápido):** `.env` vs `secrets/`; o comando para entrar na base de dados.
+
+**Limpeza por confirmar (pelo nome, nunca prune):** contentor `mariadb` e volume `treino-aula5-db`. Os `secrets/db_*.txt` de teste existem em casa (fora do Git); `srcs/.env` ainda não.

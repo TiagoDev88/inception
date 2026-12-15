@@ -4,8 +4,8 @@ Este é o primeiro ficheiro a abrir. Atualiza-se no fim de cada aula.
 
 ## Onde estou
 
-**Aula 4 (docker compose) concluída.** A seguir: Aula 5 (MariaDB).
-**Próximo passo:** rever a MariaDB linha a linha, com o [apontamento 02](../study/02-mariadb.md).
+**Aula 5 (MariaDB) concluída.** A seguir: Aula 6 (WordPress + php-fpm).
+**Próximo passo:** rever `.env` vs `secrets/` e escrever o contentor do WordPress, com o [apontamento 03](../study/03-wordpress.md). Para rever a MariaDB: [MARIADB.md](MARIADB.md).
 
 ## O caminho
 
@@ -17,8 +17,8 @@ Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
 | ✅ | 2 | Volumes | [05, volumes](../study/05-docker-compose.md) | A3 (3 pontos ainda `[~]`) | (só treino) |
 | ✅ | 3 | Redes | [05, rede](../study/05-docker-compose.md) | A4 | (só treino) |
 | ✅ | 4 | docker compose | [05](../study/05-docker-compose.md) | A1 | `srcs/docker-compose.yml` vazio |
-| 👉 | 5 | MariaDB | [02](../study/02-mariadb.md) | A6 | escrita na escola, falta rever linha a linha |
-| ⬜ | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | Dockerfile vazio |
+| ✅ | 5 | MariaDB | [MARIADB.md](MARIADB.md) | A6 (2 pontos `[~]`) | feita e testada à mão; falta ligar no compose |
+| 👉 | 6 | WordPress + php-fpm | [03](../study/03-wordpress.md) | A6 | Dockerfile vazio |
 | ⬜ | 7 | NGINX com TLS | [04](../study/04-nginx.md) | A5, A6 | Dockerfile vazio |
 | ⬜ | 8 | Makefile, `.env`, secrets | [06](../study/06-makefile.md) | A5, A7 | `Makefile` vazio; `.gitignore` e exemplos feitos |
 | ⬜ | 9 | README, USER_DOC, DEV_DOC | [07](../study/07-documentacao.md) | Parte B | vazios |
@@ -33,6 +33,7 @@ Estados: ✅ feito · 👉 estou aqui · ⬜ por fazer
 | Ficheiro | Para quê |
 |---|---|
 | `aulas/MAPA.md` | ver num minuto onde estou |
+| `aulas/COMANDOS.md` | que comando usar, para que serve e como |
 | `aulas/PROGRESSO.md` | detalhe de cada aula: o que percebi, dúvidas e respostas |
 | `study/` | apontamentos por tema, para rever |
 | `aulas/CHECKLIST-AVALIACAO.md` | testar-me com as perguntas da defesa |
