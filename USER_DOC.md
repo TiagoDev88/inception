@@ -83,7 +83,7 @@ effect, and it does not show passwords changed in the panel.
 
 ### Change a database password
 
-This needs an extra step in WordPress. See
+This is a task for the developer. See
 [Change the database passwords](DEV_DOC.md#change-the-database-passwords).
 
 ## Check that everything works

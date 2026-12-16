@@ -117,9 +117,9 @@ docker compose -f srcs/docker-compose.yml up -d --build
 4. NGINX starts and receives the requests on port 443. Its certificate was created when
    the image was built.
 
-If the WordPress installation fails in the middle, read `docker logs wordpress`, fix the
-problem and run `make re`. The script does not install again if `wp-config.php` exists.
-`make re` deletes all the data.
+If the WordPress installation fails (for example, because of an invalid email in `.env`),
+the container restarts and tries again. Read `docker logs wordpress`, fix the problem and
+run `make`.
 
 ## Manage the containers and volumes
 
@@ -157,12 +157,9 @@ EXIT;
 Edit the file in `secrets/`, then run `make down` and `make`. The MariaDB script sets
 both passwords on every start.
 
-WordPress keeps its own copy of the database password in `wp-config.php`. After
-changing `db_password.txt`, update that copy too:
-
-```bash
-docker exec wordpress sh -c 'wp config set DB_PASSWORD "$(cat /run/secrets/db_password)" --path=/var/www/html --allow-root --quiet'
-```
+WordPress keeps its own copy of the database password in `wp-config.php`. When that copy
+is wrong, WordPress cannot connect, so its script creates `wp-config.php` again with the
+new password. The website content stays the same.
 
 ## Data and persistence
 
