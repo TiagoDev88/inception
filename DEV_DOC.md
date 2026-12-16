@@ -161,6 +161,142 @@ WordPress keeps its own copy of the database password in `wp-config.php`. When t
 is wrong, WordPress cannot connect, so its script creates `wp-config.php` again with the
 new password. The website content stays the same.
 
+## Manual Docker commands (without Compose)
+
+Compose runs all of this for us. This section does the same work by hand, with one
+command for each step. It is useful to learn and to find problems. To use the project,
+run `make`.
+
+Before starting, run `make down`, because both ways use the same container names and
+port 443. The configuration files, the secrets and the domain must be ready.
+
+### Start the project by hand
+
+1. Build the images. The last argument is the folder with the `Dockerfile`:
+
+```bash
+docker build -t mariadb:1.0 srcs/requirements/mariadb
+docker build -t wordpress:1.0 srcs/requirements/wordpress
+docker build -t nginx:1.0 --build-arg DOMAIN_NAME=tfilipe-.42.fr srcs/requirements/nginx
+```
+
+2. Create the network:
+
+```bash
+docker network create --driver bridge inception
+```
+
+3. Create the data folders and the volumes:
+
+```bash
+mkdir -p /home/tfilipe-/data/mariadb /home/tfilipe-/data/wordpress
+docker volume create --driver local --opt type=none --opt o=bind --opt device=/home/tfilipe-/data/mariadb db_data
+docker volume create --driver local --opt type=none --opt o=bind --opt device=/home/tfilipe-/data/wordpress wp_data
+```
+
+4. Start MariaDB:
+
+```bash
+docker run -d --name mariadb --network inception --restart unless-stopped \
+    --env-file srcs/.env \
+    -v "$PWD/secrets/db_password.txt:/run/secrets/db_password:ro" \
+    -v "$PWD/secrets/db_root_password.txt:/run/secrets/db_root_password:ro" \
+    -v db_data:/var/lib/mysql \
+    mariadb:1.0
+```
+
+5. Wait until the last messages of MariaDB contain `ready for connections`. In Compose,
+   the health check and `depends_on` do this:
+
+```bash
+docker logs mariadb
+```
+
+6. Start WordPress. The first time, it needs some seconds to install the website:
+
+```bash
+docker run -d --name wordpress --network inception --restart unless-stopped \
+    --env-file srcs/.env \
+    -v "$PWD/secrets/db_password.txt:/run/secrets/db_password:ro" \
+    -v "$PWD/secrets/credentials.txt:/run/secrets/credentials:ro" \
+    -v wp_data:/var/www/html \
+    wordpress:1.0
+```
+
+7. Start NGINX, the only container with an open port:
+
+```bash
+docker run -d --name nginx --network inception --restart unless-stopped \
+    -p 443:443 \
+    -v wp_data:/var/www/html \
+    nginx:1.0
+```
+
+Open `https://tfilipe-.42.fr`.
+
+| Option | Meaning | In `docker-compose.yml` |
+|---|---|---|
+| `-d` | Runs in the background | `up -d` |
+| `--name` | Name of the container, also its address in the network | `container_name` |
+| `--network` | Network of the container | `networks` |
+| `--restart unless-stopped` | Starts again after a failure or a reboot | `restart` |
+| `--env-file` | Reads the variables from a file | `env_file` |
+| `-p 443:443` | Opens a port, `host:container` | `ports` |
+| `-v db_data:/var/lib/mysql` | Mounts a volume, `volume:folder` | `volumes` |
+| `-v .../secrets/...:/run/secrets/...:ro` | Mounts a password file, read-only | `secrets` |
+
+### Stop and remove everything by hand
+
+The order matters: Docker does not remove an image, a volume or a network in use.
+
+```bash
+docker stop nginx wordpress mariadb
+docker rm nginx wordpress mariadb
+docker network rm inception
+docker volume rm db_data wp_data
+docker rmi nginx:1.0 wordpress:1.0 mariadb:1.0
+```
+
+The website data stays in `/home/tfilipe-/data`. Run `make` to go back to Compose.
+
+### Commands for one container
+
+They work for containers started by hand or by Compose. Change `nginx` to the name of
+the container you want.
+
+| Command | What it does |
+|---|---|
+| `docker ps` | Lists the running containers |
+| `docker ps -a` | Also lists the stopped containers |
+| `docker stop nginx` | Stops a container, without removing it |
+| `docker start nginx` | Starts the same container again |
+| `docker restart nginx` | Stops and starts it |
+| `docker rm nginx` | Removes a stopped container |
+| `docker rm -f nginx` | Stops and removes a container |
+| `docker logs -f nginx` | Follows its messages (`Ctrl+C` to leave) |
+| `docker exec -it nginx bash` | Opens a shell inside it (`exit` to leave, the container keeps running) |
+| `docker exec nginx ls /etc/nginx` | Runs one command inside it |
+| `docker exec nginx cat /proc/1/comm` | Shows the name of its PID 1, the main process |
+| `docker top nginx` | Lists its processes, with their PID on the host |
+| `docker inspect -f '{{.State.Pid}}' nginx` | Shows the PID of its main process on the host |
+| `docker inspect nginx` | Shows all its details |
+| `docker stats --no-stream` | Shows the CPU and memory in use |
+
+The main process is PID 1 inside the container, but has another PID on the host. When
+it ends, the container stops.
+
+### Commands for images, networks and volumes
+
+| | Images | Networks | Volumes |
+|---|---|---|---|
+| Create | `docker build -t <name>:<tag> <folder>` | `docker network create <name>` | `docker volume create <name>` |
+| List | `docker images` | `docker network ls` | `docker volume ls` |
+| Details | `docker image inspect <name>:<tag>` | `docker network inspect <name>` | `docker volume inspect <name>` |
+| Remove | `docker rmi <name>:<tag>` | `docker network rm <name>` | `docker volume rm <name>` |
+
+Compose puts the project name before the names of the network and the volumes. With
+`make`, they are `inception_inception`, `inception_db_data` and `inception_wp_data`.
+
 ## Data and persistence
 
 | Volume | Folder in the container | Folder on the host |

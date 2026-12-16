@@ -41,7 +41,8 @@ Só estão aqui os comandos que já usei ou que a avaliação pede. Vai crescend
 | `docker ps` / `docker ps -a` | ver os que estão a correr / todos | |
 | `docker logs <nome>` | ler o que o contentor escreveu | `-f` para acompanhar, sai com Ctrl+C |
 | `docker exec -it <nome> bash` | abrir um `bash` extra num contentor a correr | `exit` não pára o contentor |
-| `docker exec <nome> ps aux` | ver os processos e quem é o PID 1 | |
+| `docker exec <nome> cat /proc/1/comm` | ver quem é o PID 1 | funciona em todos; o `ps aux` não existe no `nginx` |
+| `docker top <nome>` | ver os processos, com o PID que têm na VM | |
 | `docker stop <nome>` / `docker start <nome>` | desligar / voltar a ligar o mesmo | |
 | `docker start -ai <nome>` | ligar e ficar preso ao programa principal | |
 | `docker rm <nome>` / `docker rm -f <nome>` | apagar um parado / apagar mesmo a correr | a imagem fica |
