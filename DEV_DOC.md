@@ -149,6 +149,7 @@ SHOW DATABASES;
 USE wordpress;
 SHOW TABLES;
 SELECT user_login FROM wp_users;
+SELECT comment_author, comment_content FROM wp_comments;
 EXIT;
 ```
 
@@ -160,6 +161,57 @@ both passwords on every start.
 WordPress keeps its own copy of the database password in `wp-config.php`. When that copy
 is wrong, WordPress cannot connect, so its script creates `wp-config.php` again with the
 new password. The website content stays the same.
+
+## Check the project
+
+| Command | Correct result |
+|---|---|
+| `curl -k https://tfilipe-.42.fr` | Shows the HTML of the website |
+| `curl http://tfilipe-.42.fr` | Fails, because port 80 is closed |
+| `curl -k --tls-max 1.1 https://tfilipe-.42.fr` | Fails, because TLS 1.1 is refused |
+| `git ls-files srcs secrets` | Shows no `srcs/.env` and no `secrets/*.txt`, only their `.example` files |
+
+To check that TLS 1.2 and TLS 1.3 work, run these commands. They must print
+`New, TLSv1.2` and `New, TLSv1.3`:
+
+```bash
+openssl s_client -connect tfilipe-.42.fr:443 -tls1_2 </dev/null 2>/dev/null | grep "Cipher is"
+openssl s_client -connect tfilipe-.42.fr:443 -tls1_3 </dev/null 2>/dev/null | grep "Cipher is"
+```
+
+## Change a port
+
+The new port must be free. After editing the files, always run `make down` and then `make`.
+The website data stays the same.
+
+### NGINX (443 to 8443)
+
+1. In `srcs/docker-compose.yml`, change the port to `"8443:443"` (host : container).
+2. Run `make down` and `make`.
+3. WordPress keeps its own address in the database, so give it the new one:
+
+```bash
+docker exec wordpress wp option update home https://tfilipe-.42.fr:8443 --allow-root
+docker exec wordpress wp option update siteurl https://tfilipe-.42.fr:8443 --allow-root
+```
+
+Open `https://tfilipe-.42.fr:8443`. To go back to 443, do the same steps with `"443:443"`
+and the address without `:8443`.
+
+### WordPress (9000 to 9001)
+
+1. In `srcs/requirements/wordpress/conf/www.conf`, write `listen = 9001`.
+2. In `srcs/requirements/nginx/conf/nginx.conf`, write `fastcgi_pass wordpress:9001;`.
+3. In `srcs/requirements/wordpress/Dockerfile`, write `EXPOSE 9001` (only information).
+4. Run `make down` and `make`.
+
+### MariaDB (3306 to 3307)
+
+1. In `srcs/requirements/mariadb/conf/50-server.cnf`, write `port = 3307`.
+2. In `srcs/requirements/wordpress/tools/setup.sh`, write `--dbhost="mariadb:3307"`.
+3. In `srcs/requirements/mariadb/Dockerfile`, write `EXPOSE 3307` (only information).
+4. Run `make down` and `make`, then wait some seconds. WordPress creates its
+   `wp-config.php` again with the new port.
 
 ## Manual Docker commands (without Compose)
 

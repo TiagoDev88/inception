@@ -138,6 +138,16 @@ Não pode mostrar nada.
 
 O `exec` troca o script pelo programa, que assim passa a ser o PID 1.
 
+Para mostrar (com o projeto a correr):
+
+```bash
+docker exec nginx cat /proc/1/comm
+docker exec wordpress cat /proc/1/comm
+docker exec mariadb cat /proc/1/comm
+```
+
+Tem de aparecer `nginx`, `php-fpm8.2` e `mariadbd`.
+
 Com um `tail -f`, o contentor continuava ligado mesmo com o serviço morto, e o Docker não o reiniciava.
 </details>
 
