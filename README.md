@@ -77,7 +77,8 @@ srcs/requirements/        one folder per service: Dockerfile, conf/ and tools/
 ### Main design choices
 
 - **Base image:** `debian:bookworm`, the penultimate stable version of Debian.
-- **One process per container:** each service runs in the foreground as PID 1.
+- **One service per container:** each service runs in the foreground as PID 1. If it
+  crashes, the container stops and Docker starts it again (`restart: unless-stopped`).
 - **Startup order:** WordPress waits for the MariaDB health check, so the scripts do
   not need a waiting loop.
 - **Automatic setup:** WordPress is installed by a script on the first start only.

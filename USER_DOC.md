@@ -27,6 +27,9 @@ Warning: `make fclean` and `make re` delete the website and the database.
 The browser shows a warning because the certificate is self-signed.
 Accept it to continue.
 
+If the address is not found, check that `/etc/hosts` contains the line
+`127.0.0.1 tfilipe-.42.fr`.
+
 ## Credentials
 
 | What | Where |
@@ -50,5 +53,7 @@ To change the database passwords, see [DEV_DOC.md](DEV_DOC.md).
 1. Run `docker ps`. The containers `nginx`, `wordpress` and `mariadb` must be `Up`,
    and `mariadb` must also be `healthy`.
 2. Open the website. The home page must appear.
-3. If something fails, read the messages of that service, for example
+3. Run `curl -k https://tfilipe-.42.fr`. It must print the HTML of the home page.
+4. Run `curl http://tfilipe-.42.fr`. It must fail, because only HTTPS is available.
+5. If something fails, read the messages of that service, for example
    `docker logs mariadb`.
